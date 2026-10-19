@@ -2,14 +2,16 @@
    COMPONENTE: card de material
    Arquivo:  templates/components/card_material.html
    Estilo:   static/css/components/card-material.css
-   Script:   static/js/card-material.js
    Requer:   sprite de ícones (_icons.html) incluído no base.html
+
+   O card é só informativo: não tem botões de função.
+   Favoritar, compartilhar, editar e excluir ficam na página de detalhes.
 
    Uso em qualquer página:
      {% from "components/card_material.html" import lista_materiais, secao_materiais, ver_mais, card_material %}
      {{ lista_materiais(materiais, "Nenhum material ainda.") }}
      {{ secao_materiais("Mais vistos", materiais) }}   (mostra até 5)
-     {{ card_material(material, salvar=false) }}
+     {{ card_material(material) }}
    ===================================================================== #}
 
 {# URL da capa: material.capa_url, senão a ilustração do curso (static/images/capas/) #}
@@ -19,8 +21,10 @@
 {{ material.capa_url or url_for('static', filename='images/capas/' ~ c ~ '.svg') }}
 {%- endmacro %}
 
-{# Card completo (capa, título, professor, descrição, tipo, visualizações, favoritar) #}
-{% macro card_material(material, salvar=true, excluir=false, salvo=false) %}
+{# Card completo (capa, título, professor, descrição, downloads, visualizações).
+   Os parâmetros salvar/excluir/salvo continuam aceitos só para não quebrar
+   chamadas antigas em outras páginas; não fazem mais nada. #}
+{% macro card_material(material, salvar=false, excluir=false, salvo=false) %}
   <article class="mat-card">
     <div class="mat-card__thumb">
       <img src="{{ capa_src(material) }}" alt="" loading="lazy" width="72" height="72">
@@ -39,26 +43,13 @@
           {{ dl }} {{ 'Download' if dl == 1 else 'Downloads' }}</span>
         <span><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>
           {{ vw }} {{ 'Visualização' if vw == 1 else 'Visualizações' }}</span>
-        {% if excluir %}
-        <form class="mat-card__del" action="{{ url_for('materials.excluir_material', id=material.id_material) }}" method="post"
-              onsubmit="return confirm('Tem certeza de que deseja excluir este material?')">
-          {% include "components/csrf.html" %}
-          <button type="submit" aria-label="Excluir material"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
-        </form>
-        {% endif %}
-        {% if salvar %}
-        <button class="mat-card__save" type="button" data-id="{{ material.id_material }}"
-                aria-pressed="{{ 'true' if salvo else 'false' }}" aria-label="Salvar material">
-          <svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg>
-        </button>
-        {% endif %}
       </div>
     </div>
   </article>
 {% endmacro %}
 
 {# Lista vertical de cards; mostra a mensagem quando não há itens #}
-{% macro lista_materiais(itens, vazio='Nenhum material publicado até o momento.', salvar=true, excluir=false, salvo=false) %}
+{% macro lista_materiais(itens, vazio='Nenhum material publicado até o momento.', salvar=false, excluir=false, salvo=false) %}
   {% if itens %}
     <ul class="mat-lista">{% for m in itens %}<li>{{ card_material(m, salvar, excluir, salvo) }}</li>{% endfor %}</ul>
   {% else %}

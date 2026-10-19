@@ -84,6 +84,14 @@ def cadastro():
     if not validators.validar_usuario(nome_usuario):
         flash('O nome de usuário não deve ter espaços.', 'danger')
         return render_template('auth/cadastro.html', form_data=request.form, cargos=cargos)
+    
+    if auth_service.buscar_usuario_por_nome(nome_usuario):
+        flash('Nome de usuário já cadastrado.', 'danger')
+        return render_template(
+            'auth/cadastro.html',
+            form_data=request.form,
+            cargos=cargos
+        )
 
     if not validators.validar_email(email):
         flash('E-mail inválido', 'danger')

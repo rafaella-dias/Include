@@ -1,0 +1,27 @@
+{% extends "bases/base_app.html" %}
+
+{% block title %}Salvos{% endblock %}
+{% set busca_url = url_for('user.favoritos') %}
+{% set busca_placeholder = 'Buscar nos salvos...' %}
+
+{% block sheet %}
+{% from "components/card_material.html" import lista_materiais, ver_mais %}
+{% set n = materiais|length %}
+
+<section class="app-section" aria-labelledby="t-salvos">
+  <h2 class="app-title" id="t-salvos">
+    {% if termo %}Salvos com “{{ termo }}”{% else %}Materiais salvos{% endif %}
+  </h2>
+  <p class="app-sub app-sub--flush">{{ n }} {{ 'material salvo' if n == 1 else 'materiais salvos' }}</p>
+
+  {{ lista_materiais(materiais, 'Nenhum material salvo encontrado.' if termo else 'Você ainda não salvou nenhum material. Abra um material e escolha “Salvar” no menu.') }}
+
+  {% if not materiais %}
+    {% if termo %}
+      {{ ver_mais(url_for('user.favoritos'), 'Ver todos os salvos') }}
+    {% else %}
+      {{ ver_mais(url_for('main.busca'), 'Explorar materiais') }}
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

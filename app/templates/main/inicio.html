@@ -3,51 +3,123 @@
 {% block title %}Início{% endblock %}
 
 {% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/inicio.css') }}">
 
+{% set img_mascote   = url_for('static', filename='images/mascote.png') %}
+{% set img_mentora_1 = url_for('static', filename='images/mentora2.png') %}
+{% set img_mentora_2 = url_for('static', filename='images/mentora1.png') %}
+{% set logado = current_user.is_authenticated %}
+{% set cursos_lp = [
+  ('Informática', 'Informática', 'i-monitor'),
+  ('Manutenção', 'Manutenção de Computadores', 'i-wrench'),
+  ('Química', 'Química', 'i-atom'),
+  ('Agropecuária', 'Agropecuária', 'i-sprout')
+] %}
 
-<main class="main-container">
+<div class="lp">
 
-    <section class="intro">
-        <h1>Include: Repositório de Materiais Adaptadas para NEE dos Cursos Técnicos</h1>
-        <p class="subtitle">
-            Plataforma colaborativa destinada à disponibilização de materiais
-            educacionais adaptadas para estudantes com Necessidades Educacionais
-            Especiais (NEE), no contexto dos cursos técnicos.
-        </p>
-    </section>
-
-    <section class="texto-institucional">
+  <section class="lp-hero" aria-labelledby="lp-titulo">
+    <div class="lp-wrap lp-hero__grid">
+      <div class="lp-hero__texto">
+        <h1 id="lp-titulo">Seja parte dessa <span class="lp-destaque">mudança.</span></h1>
         <p>
-            O Repositório de Materiais Adaptadas tem como finalidade apoiar docentes
-            e instituições de ensino na promoção de práticas pedagógicas inclusivas,
+          O Include busca apoiar docentes
+            e instituições de ensino no incentivo de práticas pedagógicas inclusivas,
             por meio da organização, do armazenamento e da disponibilização de materiais educacionais
             adaptados para o ensino profissionalizante às diferentes necessidades de aprendizagem.
         </p>
+        <div class="lp-hero__acoes">
+          {% if logado %}
+            <a class="lp-btn lp-btn--azul" href="{{ url_for('main.home') }}">Acessar o repositório</a>
+            <a class="lp-btn lp-btn--link" href="{{ url_for('main.busca') }}">
+              Explorar materiais<svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+            </a>
+          {% else %}
+            <a class="lp-btn lp-btn--azul" href="{{ url_for('auth.cadastro') }}">
+              <svg class="icon" aria-hidden="true"><use href="#i-circle-plus"/></svg>Criar conta
+            </a>
+            <a class="lp-btn lp-btn--link" href="{{ url_for('auth.login') }}">
+              Já tenho conta<svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
 
-        <p>
-            A plataforma possibilita que docentes publiquem, consultem e reutilizem
-            materiais pedagógicas adaptadas, contribuindo para a ampliação do acesso,
-            da acessibilidade e da equidade no processo educacional no âmbito do ensino
-            técnico e profissionalizante.
-        </p>
-    </section>
+  <section class="lp-passos" aria-labelledby="lp-passos-titulo">
+    <div class="lp-wrap">
+      <h2 class="lp-titulo" id="lp-passos-titulo">Como funciona</h2>
+      <ul class="lp-passos__lista">
+        <li class="lp-passo">
+          <span class="lp-passo__icone"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg></span>
+          <div>
+            <h3>Compartilhe</h3>
+            <p>Professores e servidores publicam materiais adaptados, com arquivos, descrição e tags.</p>
+          </div>
+        </li>
+        <li class="lp-passo">
+          <span class="lp-passo__icone"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></span>
+          <div>
+            <h3>Encontre</h3>
+            <p>Busque por título, curso ou matéria e ache o recurso certo para cada necessidade.</p>
+          </div>
+        </li>
+        <li class="lp-passo">
+          <span class="lp-passo__icone"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg></span>
+          <div>
+            <h3>Salve e baixe</h3>
+            <p>Guarde seus favoritos e baixe os arquivos para usar em sala de aula.</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
 
-    <section class="inicio-acoes">
-        <a href="{{ url_for('materials.publicar') }}" class="btn-action"> <!-- mudar para a rota publicar-->
-            <img src="{{ url_for('static', filename='images/icons/icon-publi-preto.png') }}" alt="">
-            <span>Publique um material</span>
-        </a>
+  <section class="lp-cursos" id="cursos" aria-labelledby="lp-cursos-titulo">
+    <div class="lp-wrap">
+      <h2 class="lp-titulo" id="lp-cursos-titulo">Ensino técnico no IFRN com materiais adaptados</h2>
+      <ul class="lp-cursos__grid">
+        {% for rotulo, nome_no_banco, icone in cursos_lp %}
+          <li>
+            <a class="lp-curso" href="{{ url_for('main.busca', curso=nome_no_banco) }}">
+              <span class="lp-curso__icone"><svg class="icon" aria-hidden="true"><use href="#{{ icone }}"/></svg></span>{{ rotulo }}
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
 
-        <a href="{{ url_for('main.home') }}" class="btn-action">
-            <img src="{{ url_for('static', filename='images/icons/icon-repo.png') }}" alt=""><!-- mudar para a rota home-->
-            <span>Conheça o repositório</span>
-        </a>
-    </section>
+  <section class="lp-mentoras" aria-labelledby="lp-mentoras-titulo">
+    <div class="lp-wrap">
+      <h2 class="lp-titulo lp-titulo--claro" id="lp-mentoras-titulo">Mentoras</h2>
+      <ul class="lp-mentoras__lista">
+        <li>
+          <img src="{{ img_mentora_1 }}" alt="Foto de Lucia Haylline Moreira Lima" loading="lazy">
+          <strong>Lucia Haylline Moreira Lima</strong>
+        </li>
+        <li>
+          <img src="{{ img_mentora_2 }}" alt="Foto de Rafaella Dias Gurgel" loading="lazy">
+          <strong>Rafaella Dias Gurgel</strong>
+        </li>
+      </ul>
+    </div>
+  </section>
 
-</main>
+  <section class="lp-cta" aria-labelledby="lp-cta-titulo">
+    <div class="lp-wrap">
+      <h2 id="lp-cta-titulo">Faça parte do Include</h2>
+      <p>Compartilhe materiais adaptados ou encontre o que a sua turma precisa, tudo em um só lugar.</p>
+      {% if logado %}
+        <a class="lp-btn lp-btn--azul" href="{{ url_for('main.home') }}">Acessar o repositório</a>
+      {% else %}
+        <a class="lp-btn lp-btn--azul" href="{{ url_for('auth.cadastro') }}">Criar conta</a>
+      {% endif %}
+    </div>
+  </section>
 
-<footer>
-  <p>© 2026 - Include: Repositório de Materiais Adaptados para NEE nos Cursos Técnicos</p>
-</footer>
+</div>
 
+{% include "components/footer.html" %}
 {% endblock %}

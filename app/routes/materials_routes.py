@@ -4,7 +4,7 @@ from flask import Blueprint, request, render_template, redirect, url_for, flash,
 from flask_login import login_required, current_user
 
 from app.extensions import db
-from app.models import Material, Curso, Classe_Tag
+from app.models import Material, Curso, Classe_Tag, Arquivo
 from app.services import materials_service
 from app.utils.permissões import servidor_required
 
@@ -13,8 +13,8 @@ materials_bp = Blueprint('materials', __name__)
 
 
 @materials_bp.route('/publicar', methods = ['GET', 'POST'])
-@servidor_required
 @login_required
+@servidor_required
 def publicar():
     cursos = Curso.query.all()
     classes = Classe_Tag.query.all()
@@ -79,10 +79,56 @@ def excluir_material(id):
 @login_required
 def detalhes_material(id):
     material = Material.query.get_or_404(id)
+    favoritado = materials_service.verificar_favorito(current_user.id_usuario, material.id_material)
+
     try:
         materials_service.adicionar_visualizacao(id)
 
     except Exception as e:
         logging.error(f'Erro ao computar a vizualização da material{id}: {e}')
         db.session.rollback()
-    return render_template('materials/detalhes.html', material=material)
+
+    return render_template('materials/detalhes.html', material=material, favoritado=favoritado, 
+                           url_favoritar=url_for('materials.alternar_favorito', id=material.id_material))
+#url_compartilhar=url_for('materials.registrar_compartilhamento', id=material.id_material)'''
+
+
+
+@materials_bp.route('/<int:id>/favoritar', methods=['POST'])
+@login_required
+def alternar_favorito(id):
+    Material.query.get_or_404(id)
+
+    try:
+        acao = materials_service.alternar_favorito(current_user.id_usuario, id)
+        return{
+            'sucesso': True,
+            'acao': acao
+        }, 200
+
+    except Exception:
+        db.session.rollback()
+        logging.exception('Erro ao atualizar o estado de favorito do material %s', id)
+
+        return{
+            'sucesso': False,
+            'mensagem': 'Não foi possível atualizar os favoritos.'
+        }, 500
+
+
+
+@materials_bp.route('/download/<int:id_arquivo>')
+@login_required
+def baixar_arquivo(id_arquivo):
+    arquivo = Arquivo.query.get_or_404(id_arquivo)
+    try:
+        materials_service.adicionar_download(arquivo.id_material)
+
+        url_download = f'{arquivo.arquivo_url}?download'
+        return redirect(url_download)
+
+    except Exception as e:
+        db.session.rollback()
+        print(e)
+        flash('Não foi possível fazer o download do arquivo.', 'danger')
+        return redirect(url_for('materials.detalhes_material', id=arquivo.id_material))

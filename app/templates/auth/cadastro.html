@@ -60,11 +60,11 @@
   <section class="auth-pro" id="dadosProfissionais" aria-labelledby="tituloProfissional"
            {% if not form_data or form_data.get('tipoForm') != 'servidor' %}hidden{% endif %}>
     <h2 class="auth-pro__title" id="tituloProfissional">Perfil profissional</h2>
-    <p class="auth-pro__hint">Informe seus dados profissionais, se desejar.</p>
+    <p class="auth-pro__hint">Informe seus dados profissionais.</p>
 
     <div class="fm-field">
       <label class="fm-sr" for="cargo">Cargo</label>
-      <select class="fm-select" id="cargo" name="cargoForm">
+      <select class="fm-select" id="cargo" name="cargoForm" required>
         <option value="">Selecione seu cargo</option>
         {% for cargo in cargos %}
           <option value="{{ cargo.id_cargo }}"
@@ -79,14 +79,16 @@
       <label class="fm-sr" for="especializacao">Área de especialização</label>
       <input class="fm-input" type="text" id="especializacao" name="especializacaoForm"
              placeholder="Área de especialização (ex.: Educação inclusiva)"
-             value="{{ form_data.get('especializacaoForm', '') if form_data else '' }}">
+             value="{{ form_data.get('especializacaoForm', '') if form_data else '' }}"
+             required>
     </div>
 
     <div class="fm-field">
       <label class="fm-sr" for="lattes">Link do Currículo Lattes (opcional)</label>
       <input class="fm-input" type="url" id="lattes" name="lattesForm"
-             placeholder="Currículo Lattes (opcional): https://lattes.cnpq.br/..."
-             value="{{ form_data.get('lattesForm', '') if form_data else '' }}">
+             placeholder="Currículo Lattes: https://lattes.cnpq.br/..."
+             value="{{ form_data.get('lattesForm', '') if form_data else '' }}"
+             required>
     </div>
   </section>
 

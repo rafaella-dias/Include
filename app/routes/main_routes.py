@@ -24,10 +24,10 @@ def busca():
     consulta = Material.query
 
     if termo:
-        consulta = consulta.filter(Material.titulo.ilike(f'%{termo}%')).all()
+        consulta = consulta.filter(Material.titulo.ilike(f'%{termo}%'))
 
     if nome_curso:
-        consulta = consulta.filter(Material.curso.nome.ilike(f'%{nome_curso}')).all()
+        consulta = consulta.filter(Material.curso.nome.ilike(f'%{nome_curso}'))
 
     materiais = consulta.order_by(Material.id_material.desc()).all()
     

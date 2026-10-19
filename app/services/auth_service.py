@@ -67,3 +67,10 @@ def verif_corresp_senha(usuario, senha):
     if not usuario:
         return False
     return check_password_hash(usuario.senha, senha)
+
+
+
+def buscar_usuario_por_nome(nome_usuario):
+    return Usuario.query.filter_by(
+        nome_usuario=nome_usuario
+    ).first()

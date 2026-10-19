@@ -8,9 +8,10 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/base/base.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/base/navbar.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/base/app-shell.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/components/footer.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base/base-app.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/base/base-page.css') }}">
+    <link rel="stylesheet"href="{{ url_for('static', filename='css/components/toasts.css') }}">
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/components/forms.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/components/buttons.css') }}">
@@ -57,16 +58,18 @@
                     </a>
                     {% endif %}
                     
+                    {% if current_user.is_authenticated and current_user.tipo in ['servidor', 'administrador'] %}
                     <a href="{{ url_for('materials.publicar') }}" {% if on_publicar %}aria-current="page"{% endif %}>
-                        <svg class="icon" aria-hidden="true"><use href="#{{ 'i-circle-plus-fill' if on_publicar else 'i-circle-plus' }}"/></svg><span class="nav-text">Publicar</span>
+                        <svg class="icon" aria-hidden="true"><use href="#{{ 'i-circle-plus-fill' if on_publicar else 'i-circle-plus' }}"/></svg>
+                        <span class="nav-text">Publicar</span>
                     </a>
+                    {% endif %}
                     
                     <a href="{{ url_for('main.busca') }}" {% if on_busca %}aria-current="page"{% endif %}>
                         <svg class="icon" aria-hidden="true"><use href="#{{ 'i-compass-fill' if on_busca else 'i-compass' }}"/></svg><span class="nav-text">Explorar</span>
                     </a>
                     
-                    {# TROQUE "#" pela rota de materiais salvos quando existir #}
-                    <a href="#" {% if on_salvos %}aria-current="page"{% endif %}>
+                    <a href="{{ url_for('user.favoritos' ) }}" {% if on_salvos %}aria-current="page"{% endif %}>
                         <svg class="icon" aria-hidden="true"><use href="#{{ 'i-bookmark-fill' if on_salvos else 'i-bookmark' }}"/></svg><span class="nav-text">Salvos</span>
                     </a>
                 </div>
@@ -75,24 +78,37 @@
 
     </header>
     
-    <section class="alert-container">
+    
+    <div class="toast-container" id="flashToasts" aria-live="polite" aria-atomic="false">
         {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                    <div class="alert alert-{{ category }} auto-dismiss fade show" role="alert">
-                        {{ message }}
-                        <button type="button" class="btn-close btn-close-white btn-sm" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
-                {% endfor %}
-            {% endif %}
+            {% for category, message in messages %}
+                <div class="app-toast" role="status">
+                    <span class="app-toast__message">{{ message }}</span>
+
+                    <button type="button" class="app-toast__close"
+                            aria-label="Fechar aviso">&times;</button>
+                </div>
+            {% endfor %}
         {% endwith %}
-    </section>
+    </div>
 
 
     {% block content %}{% endblock %}
-    
+
+    <!-- VLibras (tradução para Libras) -->
+    <div vw class="enabled">
+        <div vw-access-button class="active"></div>
+        <div vw-plugin-wrapper>
+            <div class="vw-plugin-top-wrapper"></div>
+        </div>
+    </div>
+    <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+    <script>
+        new window.VLibras.Widget('https://vlibras.gov.br/app');
+    </script>
+
+    <script src="{{ url_for('static', filename='js/base.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/components/toasts.js') }}"></script>
+
 </body>
-
-<script src="{{ url_for('static', filename='js/base.js') }}"></script>
-
 </html>

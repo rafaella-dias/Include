@@ -1,5 +1,5 @@
 from app.extensions import db
-from app.models import Material, Curso, Materia, Tag
+from app.models import Material, Curso, Materia, Tag, Favorito
 from app.services import storage_service, file_service
 
 from sqlalchemy.orm import selectinload
@@ -104,8 +104,37 @@ def excluir_material(id_usuario, material):
 
 
 
+
+def alternar_favorito(id_usuario, id_material):
+    favorito = Favorito.query.filter_by(id_usuario=id_usuario, id_material=id_material).first()
+
+    if favorito:
+        db.session.delete(favorito)
+        acao = 'removido'
+    else:
+        favorito = Favorito(id_usuario=id_usuario, id_material=id_material)
+        db.session.add(favorito)
+        acao = 'adicionado'
+
+    db.session.commit()
+
+    return acao
+
+
+
+def verificar_favorito(id_usuario, id_material):
+    return Favorito.query.filter_by(id_usuario=id_usuario, id_material=id_material).first() is not None
+
+
+
 def adicionar_visualizacao(material_id):
     db.session.query(Material).filter_by(id_material=material_id).update({
         Material.visualizacoes: Material.visualizacoes + 1
     })
+    db.session.commit()
+
+
+
+def adicionar_download(id_material):
+    db.session.query(Material).filter_by(id_material=id_material).update({Material.downloads: Material.downloads + 1})
     db.session.commit()

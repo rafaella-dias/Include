@@ -1,195 +1,446 @@
-/* CARD PRINCIPAL */
-
-.material-container {
-  background: white;
-
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
-
-  padding: 32px;
-
-  box-shadow: 0 2px 8px rgba(0,0,0,.04);
+/* =============================== RESET DE CONTAINERS SUPERIORES ================================ */
+body:has(.app-material-page-wrapper),
+main:has(.app-material-page-wrapper),
+.main-container:has(.app-material-page-wrapper) {
+    background-color: #ffffff;
+    padding-left: 0;
+    padding-right: 0;
+    margin-left: 0;
+    margin-right: 0;
+    max-width: 100%;
 }
 
-/* CABECALHO */
-
-.material-header {
-  position: relative;
-
-  padding: 24px;
-
-  margin: -32px -32px 32px -32px;
-
-  background: #f8fafc;
-
-  border-bottom: 1px solid #e5e7eb;
-
-  border-top-left-radius: 10px;
-  border-top-right-radius: 10px;
+/* =============================== ESTILO DA PÁGINA (FLUXO NATURAL) ================================ */
+.app-material-page-wrapper {
+    background: #ffffff !important;
+    /* Removemos o min-height 100vh e o flexbox para a página não esticar artificialmente */
+    padding: 20px 24px 12px; 
+    box-sizing: border-box;
+    width: 100%;
 }
 
-.material-info h1 {
-  font-size: 2rem;
-  font-weight: 700;
-
-  color: var(--texto-principal);
-
-  margin-bottom: 10px;
-  padding-right: 50px;
+/* =============================== RODAPÉ: AUTOR JUNTO AO CONTEÚDO ================================ */
+.app-mat-sticky-footer {
+    /* Removemos o margin-top: auto para o bloco subir e colar na atividade */
+    background: #ffffff !important;
+    width: 100%;
+    display: block;
 }
 
-.material-info span {
-  display: inline-block;
+/* Ajuste sutil na linha divisória antes do autor */
+.app-mat-divider.footer-divider {
+    margin-top: 12px !important;
+    margin-bottom: 12px !important;
+}
 
-  margin-bottom: 16px;
+.app-mat-sticky-footer .app-mat-section {
+    background: #ffffff !important;
+    display: block;
+    width: 100%;
+    margin-bottom: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important; /* Remove qualquer folga abaixo */
+}
 
-  font-size: 0.95rem;
-  font-weight: 500;
+/* =============================== CABEÇALHO SUPERIOR ================================ */
+.app-mat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+    background: #ffffff;
+}
 
-  color: var(--texto-secundario);
+.app-mat-header__main {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    flex: 1;
+    min-width: 0;
+}
+
+.app-mat-capa {
+    width: 64px;
+    height: 64px;
+    border-radius: 12px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.app-mat-header__info {
+    flex: 1;
+    min-width: 0;
+}
+
+.app-mat-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--texto-principal);
+    margin: 0 0 4px 0;
+    line-height: 1.3;
+}
+
+.app-mat-subtitulo {
+    font-size: 0.8rem;
+    color: var(--texto-secundario);
+    margin: 0 0 6px 0;
+    line-height: 1.4;
+}
+
+.app-mat-breadcrumbs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    font-size: 0.78rem;
+    color: #888888;
+}
+
+.app-mat-breadcrumbs .separator {
+    color: #b1b5c0;
+    margin: 0 2px;
+}
+
+/* Botão de opções minimalista redondo */
+.app-btn-more {
+    background: #f3f4f6;
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #4b5563;
+    cursor: pointer;
+    list-style: none;
+}
+.app-btn-more::-webkit-details-marker {
+    display: none;
+}
+.app-btn-more .icon {
+    width: 16px;
+    height: 16px;
+}
+
+/* =============================== TAGS / CHIPS ================================ */
+.app-mat-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+}
+
+/* =============================== MÉTRICAS / STATUS ================================ */
+.app-mat-meta-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.app-mat-stats {
+    display: flex;
+    flex-direction: row; /* Corrigido de 'line' para 'row' */
+    flex-wrap: wrap;     /* Permite que o compartilhamento quebre para a linha de baixo */
+    column-gap: 16px;    /* Espaçamento horizontal maior entre visualizações e downloads */
+    row-gap: 8px;        /* Espaçamento vertical entre as duas linhas */
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.8rem;
+    color: #8c8c8c;
+}
+
+.app-mat-stats li {
+    display: flex;
+    align-items: center;
+    gap: 6px;            /* Espaço entre o ícone e o texto */
+}
+
+/* Força o terceiro item (compartilhamentos) a ir para a linha de baixo */
+.app-mat-stats li:nth-child(3) {
+    flex-basis: 100%;
+}
+
+.app-mat-stats .icon {
+    width: 14px;
+    height: 14px;
+    color: #a0a0a0;
 }
 
 
-/* TAGS */
-
-.material-header .tag-grupo {
-  margin-bottom: 0;
+/* Linha divisória sutil */
+.app-mat-divider {
+    border: 0;
+    border-top: 1px solid #f0f2f5;
+    margin: 16px 0;
+    width: 100%;
 }
 
-.material-header .tag-lista {
-  gap: 10px;
+.app-mat-divider.footer-divider {
+    margin-top: 24px;
+    margin-bottom: 16px;
+}
+
+/* =============================== SEÇÕES DE CONTEÚDO ================================ */
+.app-mat-section {
+    margin-bottom: 16px;
+    background: #ffffff;
+}
+
+.app-section-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #222222;
+    margin: 0 0 8px 0;
+}
+
+.dm-texto {
+    font-size: 0.86rem;
+    line-height: 1.6;
+    color: #333333;
+    margin: 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.dm-texto.text-muted {
+    color: #555555;
+}
+
+/* Acordeão / Seções Retráteis */
+.app-mat-details-section {
+    margin-bottom: 16px;
+    background: #ffffff;
+}
+
+.app-section-title-wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+}
+.app-section-title-wrapper::-webkit-details-marker {
+    display: none;
+}
+
+.app-section-title-wrapper .chevron-icon {
+    width: 16px;
+    height: 16px;
+    color: #4b5563;
+    transition: transform 0.2s ease;
+}
+
+.app-mat-details-section:not([open]) .chevron-icon {
+    transform: rotate(180deg);
+}
+
+.app-details-content {
+    padding-top: 8px;
+}
+
+/* =============================== LISTA DE ARQUIVOS ANEXADOS ================================ */
+.dm-arquivos {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dm-arquivo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid #eef1f6;
+    border-radius: 14px;
+    background: #ffffff;
+}
+
+.dm-arquivo__icone {
+    flex: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background: #f4f6f9;
+}
+.dm-arquivo__icone img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.dm-arquivo__info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+.dm-arquivo__info strong {
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--texto-principal);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.dm-arquivo__info span {
+    font-size: 0.72rem;
+    color: #9ca3af;
+}
+
+.dm-arquivo__acoes {
+    display: flex;
+    gap: 8px;
+}
+
+.dm-icon-btn {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    color: #4b5563;
+    background: #f3f4f6;
+    transition: background-color 0.15s;
+}
+.dm-icon-btn:hover {
+    background: #e5e7eb;
+}
+
+/* =============================== RODAPÉ: AUTOR COMPACTO E FIXADO EMBAIXO ================================ */
+.app-mat-sticky-footer {
+    margin-top: auto; /* Mantém o bloco na parte inferior se faltar conteúdo */
+    background: #ffffff !important;
+    width: 100%;
+    display: block;
+}
+
+/* Diminui drasticamente o espaço da linha divisória do rodapé */
+.app-mat-divider.footer-divider {
+    margin-top: 10px !important;
+    margin-bottom: 10px !important;
+}
+
+/* Remove margens e paddings excessivos da section do autor */
+.app-mat-sticky-footer .app-mat-section {
+    background: #ffffff !important;
+    display: block;
+    width: 100%;
+    margin-bottom: 0 !important; /* Remove espaço extra abaixo */
+    padding-top: 0 !important;    /* Cola mais perto da linha divisória */
+    padding-bottom: 4px !important; /* Deixa uma folga mínima antes da navbar inferior */
+}
+
+/* Remove a margem padrão do título "Publicado por" */
+.app-mat-sticky-footer .app-section-title {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #222222;
+    margin: 0 0 6px 0 !important; /* Espaço reduzido entre o título e a foto */
+}
+
+/* Bloco do perfil alinhado e sem margens internas sobressalentes */
+.dm-autor {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 10px !important; /* Espaço horizontal ideal entre a foto e o texto */
+    background: #ffffff !important;
+    width: 100% !important;
+    box-sizing: border-box;
+}
+
+.dm-autor img {
+    width: 40px !important; /* Reduzido levemente para acompanhar o visual compacto */
+    height: 40px !important;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #e5e7eb;
+    flex-shrink: 0;
+}
+
+/* Textos do perfil */
+.dm-autor > div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start !important;
+    min-width: 0;
+}
+
+.dm-autor strong {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--texto-principal);
+    margin-bottom: 1px;
+    line-height: 1.2;
+}
+
+.dm-autor span {
+    display: block;
+    font-size: 0.72rem;
+    color: #888888;
+    line-height: 1.2;
 }
 
 
-/* MENU */
-
-.material-actions {
-  position: absolute;
-
-  top: 16px;
-  right: 16px;
+/* Menu Dropdown (...) */
+.dm-menu {
+    position: relative;
 }
-
-.btn-menu {
-  width: 40px;
-  height: 40px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border: none;
-  border-radius: 50%;
-
-  background: transparent;
-
-  font-size: 1.3rem;
-  color: #6b7280;
-
-  cursor: pointer;
-
-  transition: .2s ease;
+.dm-menu__list {
+    position: absolute;
+    right: 0;
+    top: 36px;
+    z-index: 10;
+    min-width: 140px;
+    padding: 4px;
+    background: #fff;
+    border: 1px solid #eef0f4;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
 }
-
-.btn-menu:hover {
-  background-color: #f3f4f6;
-  color: #111827;
+.dm-menu__list a, .dm-menu__list button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    color: var(--texto-principal);
+    background: none;
+    text-decoration: none;
+    cursor: pointer;
 }
+.dm-menu__list a:hover, .dm-menu__list button:hover { background: #f3f4f6; }
+.dm-menu__list .dm-menu__excluir { color: var(--vermelho-alerta); }
 
+.dm-menu__list{min-width:190px}
+.dm-menu__list form{display:block;margin:0}
+.dm-menu__list .icon{width:16px;height:16px;flex:none}
+.dm-menu__sep{height:1px;margin:4px 6px;background:#eef0f4}
+.dm-menu__list [data-indisponivel]{color:#9ca3af}
 
-/* SECOES */
+.dm-fav .dm-fav__on,
+.dm-fav[aria-pressed="true"] .dm-fav__off{display:none}
+.dm-fav[aria-pressed="true"] .dm-fav__on{display:inline}
+.dm-fav[aria-pressed="true"] .icon{fill:currentColor;color:var(--azul-principal)}
 
-.material-section {
-  margin-bottom: 18px;
-  padding-bottom: 48px;
-
-  border-bottom: 1px solid #e5e7eb;
+.dm-toast{
+  position:fixed;left:50%;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:1200;transform:translateX(-50%);
+  padding:10px 16px;border-radius:999px;font-size:.8rem;color:#fff;background:#111827;box-shadow:0 8px 20px rgba(0,0,0,.25);
 }
+@media (min-width:601px){.dm-toast{bottom:24px}}
 
-.material-section h3 {
-  padding-bottom: 12px;
-
-  margin-bottom: 18px;
-
-  font-size: 1rem;
-  font-weight: 600;
-
-  color: var(--texto-principal);
-}
-
-
-/* DESCRICAO */
-
-.material-section p {
-  line-height: 1.5;
-  color: var(--texto-principal);
-}
-
-
-/* ARQUIVOS */
-
-.arquivo-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-
-  gap: 16px;
-
-  padding: 14px 16px;
-
-  background: #fff;
-
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-
-  transition: .15s ease;
-}
-
-.arquivo-card:hover {
-  border-color: #d1d5db;
-}
-
-.arquivo-info {
-  flex: 1;
-
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-
-  font-size: 0.95rem;
-
-  color: var(--texto-principal);
-}
-
-
-/* AUTOR */
-
-.autor-card {
-  display: flex;
-  align-items: center;
-
-  gap: 14px;
-}
-
-.autor-card img {
-  width: 52px;
-  height: 52px;
-
-  object-fit: cover;
-
-  border-radius: 50%;
-}
-
-.autor-card strong {
-  display: block;
-
-  margin-bottom: 4px;
-
-  font-size: 0.95rem;
-}
-
-.autor-card span {
-  font-size: 0.85rem;
-
-  color: var(--texto-secundario);
-}
+.dm-menu__list button:focus-visible,
+.dm-menu__list a:focus-visible{outline:3px solid var(--amarelo-destaque);outline-offset:-2px}

@@ -74,6 +74,7 @@ class Material(db.Model):
     data_publicacao = db.Column(db.DateTime(timezone=True), default=agora_utc, nullable=False)
     visualizacoes = db.Column(db.Integer, default=0, nullable=False)
     downloads = db.Column(db.Integer, default=0, nullable=False)
+    compartilhamentos = db.Column(db.Integer, default=0, nullable=False)
 
     id_usuario = db.Column(db.Integer, db.ForeignKey('usuarios.id_usuario'), nullable=False)
     id_curso =  db.Column(db.Integer, db.ForeignKey('cursos.id_curso'), nullable=False)
@@ -103,6 +104,24 @@ class Arquivo(db.Model):
 
     def __repr__(self):
         return f'<{self.nome}>'
+    
+
+
+class Favorito(db.Model):
+    __tablename__ = 'favoritos'
+
+    __table_args__ = (db.UniqueConstraint('id_usuario', 'id_material', name='uq_usuario_material'),)
+
+    id_favorito = db.Column(db.Integer, primary_key=True)
+    id_usuario = db.Column(db.Integer, db.ForeignKey('usuarios.id_usuario'), nullable=False)
+    id_material = db.Column(db.Integer, db.ForeignKey('materiais.id_material'), nullable=False)
+    data_favoritado = db.Column(db.DateTime(timezone=True), default=agora_utc, nullable=False)
+
+    usuario = db.relationship('Usuario', backref='favoritos')
+    material = db.relationship('Material', backref='favoritos')
+
+    def __repr__(self):
+        return f'<Favorito {self.id_usuario} -> {self.id_material}>'
 
     
 
@@ -184,21 +203,3 @@ class Tag(db.Model):
 
     def __repr__(self):
         return f'<{self.nome}>'
-    
-
-
-class Favorito(db.Model):
-    __tablename__ = 'favoritos'
-
-    __table_args__ = (db.UniqueConstraint('id_usuario', 'id_material', name='uq_usuario_material'),)
-
-    id_favorito = db.Column(db.Integer, primary_key=True)
-    id_usuario = db.Column(db.Integer, db.ForeignKey('usuarios.id_usuario'), nullable=False)
-    id_material = db.Column(db.Integer, db.ForeignKey('materiais.id_material'), nullable=False)
-    data_favoritado = db.Column(db.DateTime(timezone=True), default=agora_utc, nullable=False)
-
-    usuario = db.relationship('Usuario', backref='favoritos')
-    material = db.relationship('Material', backref='favoritos')
-
-    def __repr__(self):
-        return f'<Favorito {self.id_usuario} -> {self.id_material}>'

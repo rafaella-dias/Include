@@ -1,119 +1,234 @@
-{% extends "base.html" %}
+{% extends "bases/base_pagina.html" %}
+{% block title %}{{ material.titulo }}{% endblock %}
 
-{% block title %}Detalhes do Material{% endblock %}
+{% set voltar_url = url_for('main.home') %}
+{% block page_title %}{{ material.titulo }}{% endblock %}
+{% block page_subtitle %}{{ material.curso.nome }} · {{ material.materia.nome }}{% endblock %}
 
-{% block content %}
-    <main class="main-container">
-        
-        <div class="material-container">
+{% block page_content %}
+{% from "components/card_material.html" import capa_src %}
+{% set eh_dono = current_user.id_usuario == material.autor.id_usuario %}
+{% set salvo = favoritado|default(false) %}
 
-            <div class="material-header">
-
-                <div class="material-info">
-                    <h1>{{ material.titulo }}</h1>
-
-                    <span>{{ material.curso.nome }}</span>
-                    <span>{{ material.materia.nome }}</span>
-                    <span>{{ material.conteudo.nome }}</span>
-
-                    <div class="tag-lista">
-                        {% for tag in material.tags %} 
-                                                
-                            <span class="tag-chip-static">
-                            {{ tag.nome }}
-                            </span>
-
-                        {% endfor %}
-
+<article class="app-material-page-wrapper">
+    <div class="app-mat-main-content">
+        <header class="app-mat-header">
+            <div class="app-mat-header__main">
+                <img class="app-mat-capa" src="{{ capa_src(material) }}" alt="Capa do material">
+                <div class="app-mat-header__info">
+                    <h1 class="app-mat-title">{{ material.titulo }}</h1>
+                    {% if material.subtitulo %}
+                        <p class="app-mat-subtitulo">{{ material.subtitulo }}</p>
+                    {% endif %}
+                    <div class="app-mat-breadcrumbs">
+                        <span>{{ material.curso.nome }}</span>
+                        <span class="separator">·</span>
+                        <span>{{ material.materia.nome }}</span>
                     </div>
-
-                    <div>
-                        <p>
-                        {{material.vizualizacoes}}
-                        </p>
-                    </div>
-
                 </div>
-
-                <div class="material-actions">
-                    <button class="btn-menu" id="btn-menu">⋮</button>
-
-                    <div class="dropdown" id="dropdown">
-                        <a href="#">Compartilhar</a>
-                        <a href="#">Favoritar</a>
-
-                        {% if current_user.id_usuario == material.autor.id_usuario %}
-                            <a href="#">Editar</a>
-                            <form action="{{ url_for('materials.excluir_material', id=material.id_material) }}" method="post">
-                                <button type="submit" class="dropdown-danger">
-                                    Excluir
-                                </button>
-                            </form>
-                            
-                        {% endif %}
-
-                    </div>
-
-                </div>
-
-
             </div>
 
+            <details class="dm-menu">
+                <summary class="app-btn-more" aria-label="Opções do material">
+                    <svg class="icon" aria-hidden="true"><use href="#i-more"/></svg>
+                </summary>
+                <div class="dm-menu__list">
+                    <button type="button" class="dm-fav" id="dmFavoritar" aria-pressed="{{ 'true' if salvo else 'false' }}"
+                            data-url="{{ url_favoritar|default('') }}"
+                            data-csrf="{% if csrf_token is defined %}{{ csrf_token() }}{% endif %}">
+                        <svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg>
+                        <span class="dm-fav__off">Salvar</span><span class="dm-fav__on">Remover dos salvos</span>
+                    </button>
 
-            <section class="material-section">
-                <h3>Descrição</h3>
+                    <button type="button" id="dmCompartilhar">
+                        <svg class="icon" aria-hidden="true"><use href="#i-share"/></svg>Compartilhar
+                    </button>
 
-                <p>{{ material.descricao }}</p>
+                    {% if eh_dono %}
+                        <div class="dm-menu__sep" role="separator"></div>
 
-            </section>
+                        <a href="{{ url_editar|default('#') }}" {% if url_editar is not defined %}data-indisponivel{% endif %}>
+                            <svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg>Editar
+                        </a>
 
-
-            <section class="material-section">
-                <h3>Arquivos</h3>
-
-                {% for arquivo in material.arquivos %}
-                    <div class="arquivo-card">
-
-                        <div class="arquivo-info">
-                            📄{{ arquivo.nome }}
-
-                        </div>
-
-                        <button>Vizualizar</button>
-
-                    </div>
-                    
-                {% endfor %}
-
-            </section>
-
-
-            <section class="material-section">
-                <h3>Publicado por:</h3>
-
-                <div class="autor-card">
-                    {% if material.autor.foto_url %}
-                        <img src="{{ material.autor.foto_url }}" alt="">
-                        
-                    {% else %}
-                        <img src="{{ url_for('static', filename='images/default.png') }}" alt="">
-                        
+                        <form action="{{ url_for('materials.excluir_material', id=material.id_material) }}" method="post"
+                              onsubmit="return confirm('Tem certeza de que deseja excluir este material?')">
+                            {% include "components/csrf.html" %}
+                            <button type="submit" class="dm-menu__excluir"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>Excluir</button>
+                        </form>
                     {% endif %}
-
-                    <div>
-                        <strong>{{ material.autor.nome_completo }}</strong>
-
-                        <span>Publicado em {{ material.data_publicacao.strftime('%d/%m/%Y às %H:%M') }}</span>
-                    </div>
-
                 </div>
+            </details>
+        </header>
 
-            </section>
+        {% if material.tags %}
+            <div class="app-mat-tags">
+                {% for tag in material.tags %}
+                    <span class="tag-chip-static {{ tag.classe.cor.value }}">{{ tag.nome }}</span>
+                {% endfor %}
+            </div>
+        {% endif %}
 
+        <div class="app-mat-meta-row">
+            <ul class="app-mat-stats">
+                <li><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg> {{ material.visualizacoes or 0 }} visualizações</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> {{ material.downloads or 0 }} downloads</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg> {{ material.compartilhamentos or 0 }} compartilhamentos</li>
+            </ul>
         </div>
 
-    </main>
+        <hr class="app-mat-divider">
 
-    <script src="{{ url_for('static', filename='js/components/dropdown.js') }}"></script>
+        <section class="app-mat-section" aria-labelledby="t-desc">
+            <h2 class="app-section-title" id="t-desc">Descrição</h2>
+            <p class="dm-texto text-muted">{{ material.descricao }}</p>
+        </section>
+
+        {% if material.conteudo_textual %}
+            <details class="app-mat-details-section" open>
+                <summary class="app-section-title-wrapper">
+                    <h2 class="app-section-title" id="t-texto">Conteúdo textual</h2>
+                    <svg class="icon chevron-icon" aria-hidden="true"><use href="#i-chevron-up"/></svg>
+                </summary>
+                <div class="app-details-content">
+                    <p class="dm-texto text-muted">{{ material.conteudo_textual }}</p>
+                </div>
+            </details>
+        {% endif %}
+
+        <details class="app-mat-details-section" open>
+            <summary class="app-section-title-wrapper">
+                <h2 class="app-section-title" id="t-arq">Arquivos Anexados</h2>
+                <svg class="icon chevron-icon" aria-hidden="true"><use href="#i-chevron-up"/></svg>
+            </summary>
+            <div class="app-details-content">
+                {% if material.arquivos %}
+                    <ul class="dm-arquivos">
+                        {% for arquivo in material.arquivos %}
+                            {% set tipo = arquivo.tipo or '' %}
+                            {% set bytes = arquivo.tamanho or 0 %}
+                            <li class="dm-arquivo">
+                                <span class="dm-arquivo__icone">
+                                    {% if 'image' in tipo %}
+                                        <img src="{{ arquivo.arquivo_url }}" alt="" loading="lazy">
+                                    {% else %}
+                                        <svg class="icon" aria-hidden="true"><use href="#{{ 'i-video' if 'video' in tipo else 'i-file' }}"/></svg>
+                                    {% endif %}
+                                </span>
+                                <div class="dm-arquivo__info">
+                                    <strong>{{ arquivo.nome }}</strong>
+                                    <span>{% if bytes < 1048576 %}{{ (bytes / 1024)|round(0)|int }} KB{% else %}{{ (bytes / 1048576)|round(1) }} MB{% endif %}</span>
+                                </div>
+                                <div class="dm-arquivo__acoes">
+                                    <a class="dm-icon-btn" href="{{ arquivo.arquivo_url }}" target="_blank" rel="noopener noreferrer" aria-label="Visualizar {{ arquivo.nome }}"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></a>
+                                    <a class="dm-icon-btn" href="{{ url_for('materials.baixar_arquivo', id_arquivo=arquivo.id_arquivo) }}" aria-label="Baixar {{ arquivo.nome }}"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></a>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="dm-texto text-muted font-italic">Este material não possui arquivos.</p>
+                {% endif %}
+            </div>
+        </details>
+    </div>
+
+    <footer class="app-mat-sticky-footer">
+        <hr class="app-mat-divider footer-divider">
+        <section class="app-mat-section" aria-labelledby="t-autor">
+            <h2 class="app-section-title subtitle-light" id="t-autor">Publicado por</h2>
+            <div class="dm-autor">
+                <img src="{{ material.autor.foto_url if material.autor.foto_url else url_for('static', filename='images/default.png') }}" alt="Foto do autor">
+                <div>
+                    <strong>{{ material.autor.nome_completo }}</strong>
+                    <span>Publicado em {{ material.data_publicacao.strftime('%d/%m/%Y às %H:%M') }}</span>
+                </div>
+            </div>
+        </section>
+    </footer>
+</article>
+
+<div class="dm-toast" id="dmToast" role="status" aria-live="polite" hidden></div>
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+  (() => {
+    const aviso = document.getElementById('dmToast');
+    const menu = document.querySelector('.dm-menu');
+    let timer;
+
+    const avisar = (texto) => {
+      aviso.textContent = texto;
+      aviso.hidden = false;
+      clearTimeout(timer);
+      timer = setTimeout(() => { aviso.hidden = true; }, 2400);
+    };
+    const fecharMenu = () => menu && menu.removeAttribute('open');
+
+    document.getElementById('dmCompartilhar').addEventListener('click', async () => {
+      fecharMenu();
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: document.title, url: location.href });
+        } else {
+          await navigator.clipboard.writeText(location.href);
+          avisar('Link copiado!');
+        }
+      } catch (erro) {
+        if (erro.name !== 'AbortError') avisar('Não foi possível compartilhar.');
+      }
+    });
+
+    const favoritar = document.getElementById('dmFavoritar');    
+    favoritar.addEventListener('click', async () => {
+    fecharMenu();
+
+    if (!favoritar.dataset.url) {
+        avisar('Em breve.');
+        return;
+    }
+
+    // Impede outra requisição enquanto a atual está em andamento.
+    if (favoritar.disabled) return;
+
+    const antes = favoritar.getAttribute('aria-pressed') === 'true';
+
+    favoritar.disabled = true;
+
+    try {
+        const resposta = await fetch(favoritar.dataset.url, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': favoritar.dataset.csrf || ''
+        }
+        });
+
+        const dados = await resposta.json();
+
+        // Confirma que o servidor informou sucesso.
+        if (!resposta.ok || !dados.sucesso) {
+        throw new Error('Falha ao atualizar favorito.');
+        }
+
+        // Atualiza o botão somente após a confirmação do servidor.
+        const adicionado = dados.acao === 'adicionado';
+
+        favoritar.setAttribute('aria-pressed', String(adicionado));
+
+        avisar(adicionado ? 'Material salvo' : 'Removido dos salvos');
+
+    } catch (erro) {
+        // Mantém o estado anterior caso a operação falhe.
+        favoritar.setAttribute('aria-pressed', String(antes));
+        avisar('Não foi possível atualizar os salvos.');
+
+    } finally {
+        // Libera o botão mesmo se ocorrer um erro.
+        favoritar.disabled = false;
+    }
+    });
+})();
+</script>
 
 {% endblock %}

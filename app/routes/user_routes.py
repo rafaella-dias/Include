@@ -5,7 +5,7 @@ from werkzeug.security import generate_password_hash
 import cloudinary.uploader
 
 from app.extensions import db
-from app.models import Material, Cargo
+from app.models import Material, Cargo, Favorito
 from app.services import storage_service
 from app.utils import upload, validators
 
@@ -107,3 +107,23 @@ def delete_image():
         flash('Não foi possível remover a imagem', 'danger')
     
     return redirect(url_for('user.perfil'))
+
+
+
+@user_bp.route('/favoritos')
+@login_required
+def favoritos():
+    termo = request.args.get('q', '').strip()
+
+    consulta = Material.query.join(Favorito, Favorito.id_material == Material.id_material).filter(Favorito.id_usuario == current_user.id_usuario)
+
+    if termo: 
+        consulta = consulta.filter(Material.titulo.ilike(f'%{termo}%'))
+
+    materiais = consulta.order_by(Favorito.data_favoritado.desc()).all()
+
+    print('Usuário:', current_user.id_usuario)
+    print('Favoritos encontrados:', consulta.count())
+    print('Materiais:', [material.titulo for material in materiais])
+
+    return render_template('user/favoritos.html', materiais=materiais, termo=termo)
