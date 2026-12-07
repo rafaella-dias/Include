@@ -1,23 +1,69 @@
-{# Estrutura das telas com topo azul fixo no estilo do app: pesquisa + logo, folha branca e rodapé.
-   Telas filhas preenchem só o bloco "sheet" (a folha branca). Ex.: home.html, busca.html.
-   Estilo: static/css/base/app-shell.css #}
 {% extends "base.html" %}
 
 {% block content %}
-{# >>> AJUSTE o caminho real da logo (dentro de static/) <<< #}
 {% set img_logo = 'images/hero-logo.png' %}
+{% set n_filtros = tags_sel|length + cursos_sel|length %}
 
 <div class="app-page">
   <header class="app-hero">
-    <form class="app-search" role="search" action="{{ url_for('main.busca') }}" method="GET">
+  <div class="app-searchrow">
+    <button type="button" class="app-filterbtn" id="btnFiltro"
+            aria-label="Abrir filtros" aria-controls="filtroDrawer" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 6h16M7 12h10M10 18h4"/>
+      </svg>
+      {% if n_filtros %}<span class="app-search__badge">{{ n_filtros }}</span>{% endif %}
+    </button>
+
+    <form class="app-search" id="formBusca" role="search" action="{{ url_for('main.busca') }}" method="GET">
       <input type="search" name="q" placeholder="Buscar materiais..." aria-label="Buscar materiais"
              value="{{ termo or '' }}" autocomplete="off">
       <button type="submit" aria-label="Pesquisar">
         <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
       </button>
     </form>
-    <img class="app-hero__logo" src="{{ url_for('static', filename=img_logo) }}" alt="Include">
-  </header>
+  </div>
+  <img class="app-hero__logo" src="{{ url_for('static', filename=img_logo) }}" alt="Include">
+</header> 
+
+  <div class="filtro-overlay" id="filtroOverlay" hidden></div>
+  <aside class="filtro-drawer" id="filtroDrawer" aria-hidden="true" aria-label="Filtros">
+    <div class="filtro-drawer__head">
+      <h2>Filtros</h2>
+      <button type="button" id="btnFecharFiltro" aria-label="Fechar filtros">✕</button>
+    </div>
+
+    <section class="filtro-grupo">
+      <h3>Cursos</h3>
+      <div class="filtro-tags">
+        {% for c in filtro_cursos %}
+          <label class="filtro-tag">
+            <input type="checkbox" name="curso" value="{{ c.nome }}" form="formBusca"
+                   {% if c.nome in cursos_sel %}checked{% endif %}>
+            <span>{{ c.nome }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </section>
+
+    {% for classe in filtro_classes if classe.tags %}
+      <section class="filtro-grupo">
+        <h3>{{ classe.nome }}</h3>
+        <div class="filtro-tags">
+          {% for t in classe.tags %}
+            <label class="filtro-tag">
+              <input type="checkbox" name="tag" value="{{ t.id_tag }}" form="formBusca"
+                     {% if t.id_tag in tags_sel %}checked{% endif %}>
+              <span>{{ t.nome }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </section>
+    {% endfor %}
+
+    <button type="button" class="filtro-limpar" id="btnLimparFiltro">Limpar seleção</button>
+  </aside>
 
   <main class="app-sheet">
     {% block sheet %}{% endblock %}
@@ -25,5 +71,6 @@
 </div>
 
 {% include "components/footer.html" %}
+<script src="{{ url_for('static', filename='js/components/filter.js') }}" defer></script>
 {% block page_scripts %}{% endblock %}
 {% endblock %}
