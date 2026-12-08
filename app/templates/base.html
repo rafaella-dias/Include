@@ -30,6 +30,37 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/detalhes.css') }}">
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@accesspath/embed@0/dist/embed.js"
+        data-profiles="dyslexia,motor,low-vision"
+        data-theme="light"
+        data-storage-key="accesspath-prefs"
+        data-position="bottom-right"
+        data-shape="circle"
+        data-icon="accessibility"
+        data-draggable="false"
+        data-target="#app-root">
+    </script>
+
+    <script>
+    (function () {
+        const posicionarAbaixoVLibras = setInterval(() => {
+        const host = document.getElementById('accesspath-embed-host');
+        const btn = host && host.shadowRoot && host.shadowRoot.querySelector('.accesspath-trigger');
+        if (btn) {
+            btn.style.bottom = 'auto';
+            btn.style.top = 'calc(50% + 34px)'; /* Fica logo abaixo do VLibras em qualquer tela */
+            btn.style.right = '10px';
+            btn.style.width = '41px';
+            btn.style.height = '41px';
+
+            
+            btn.style.boxShadow = 'none'; 
+
+            clearInterval(posicionarAbaixoVLibras);
+        }
+        }, 100);
+    })();
+    </script>
 
 </head>
 <body>
@@ -79,14 +110,14 @@
     </header>
     
     
-    <div class="toast-container" id="flashToasts" aria-live="polite" aria-atomic="false">
+    <div class="app-toasts" id="flashToasts" aria-live="polite">
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% for category, message in messages %}
-                <div class="app-toast" role="status">
+                {% set tipo = {'success': 'sucesso', 'danger': 'erro', 'error': 'erro', 'warning': 'aviso'}.get(category, 'info') %}
+                <div class="app-toast app-toast--{{ tipo }}" role="{{ 'alert' if tipo == 'erro' else 'status' }}">
+                    <span class="app-toast__icon" aria-hidden="true"></span>
                     <span class="app-toast__message">{{ message }}</span>
-
-                    <button type="button" class="app-toast__close"
-                            aria-label="Fechar aviso">&times;</button>
+                    <button type="button" class="app-toast__close" aria-label="Fechar aviso">&times;</button>
                 </div>
             {% endfor %}
         {% endwith %}

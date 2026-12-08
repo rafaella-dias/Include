@@ -148,22 +148,14 @@
     </footer>
 </article>
 
-<div class="dm-toast" id="dmToast" role="status" aria-live="polite" hidden></div>
 {% endblock %}
 
 {% block page_scripts %}
 <script>
   (() => {
-    const aviso = document.getElementById('dmToast');
     const menu = document.querySelector('.dm-menu');
-    let timer;
 
-    const avisar = (texto) => {
-      aviso.textContent = texto;
-      aviso.hidden = false;
-      clearTimeout(timer);
-      timer = setTimeout(() => { aviso.hidden = true; }, 2400);
-    };
+    const avisar = (texto, tipo = 'info') => mostrarToast(texto, tipo);
     const fecharMenu = () => menu && menu.removeAttribute('open');
 
     document.getElementById('dmCompartilhar').addEventListener('click', async () => {
@@ -173,62 +165,52 @@
           await navigator.share({ title: document.title, url: location.href });
         } else {
           await navigator.clipboard.writeText(location.href);
-          avisar('Link copiado!');
+          avisar('Link copiado!', 'sucesso');
         }
       } catch (erro) {
-        if (erro.name !== 'AbortError') avisar('Não foi possível compartilhar.');
+        if (erro.name !== 'AbortError') avisar('Não foi possível compartilhar.', 'erro');
       }
     });
 
-    const favoritar = document.getElementById('dmFavoritar');    
+    const favoritar = document.getElementById('dmFavoritar');
     favoritar.addEventListener('click', async () => {
-    fecharMenu();
+      fecharMenu();
 
-    if (!favoritar.dataset.url) {
-        avisar('Em breve.');
+      if (!favoritar.dataset.url) {
+        avisar('Em breve.', 'info');
         return;
-    }
+      }
 
-    // Impede outra requisição enquanto a atual está em andamento.
-    if (favoritar.disabled) return;
+      if (favoritar.disabled) return;
 
-    const antes = favoritar.getAttribute('aria-pressed') === 'true';
+      const antes = favoritar.getAttribute('aria-pressed') === 'true';
+      favoritar.disabled = true;
 
-    favoritar.disabled = true;
-
-    try {
+      try {
         const resposta = await fetch(favoritar.dataset.url, {
-        method: 'POST',
-        headers: {
-            'X-CSRFToken': favoritar.dataset.csrf || ''
-        }
+          method: 'POST',
+          headers: { 'X-CSRFToken': favoritar.dataset.csrf || '' }
         });
 
         const dados = await resposta.json();
 
-        // Confirma que o servidor informou sucesso.
         if (!resposta.ok || !dados.sucesso) {
-        throw new Error('Falha ao atualizar favorito.');
+          throw new Error('Falha ao atualizar favorito.');
         }
 
-        // Atualiza o botão somente após a confirmação do servidor.
         const adicionado = dados.acao === 'adicionado';
-
         favoritar.setAttribute('aria-pressed', String(adicionado));
+        avisar(adicionado ? 'Material salvo' : 'Removido dos salvos', 'sucesso');
 
-        avisar(adicionado ? 'Material salvo' : 'Removido dos salvos');
-
-    } catch (erro) {
-        // Mantém o estado anterior caso a operação falhe.
+      } catch (erro) {
         favoritar.setAttribute('aria-pressed', String(antes));
-        avisar('Não foi possível atualizar os salvos.');
+        avisar('Não foi possível atualizar os salvos.', 'erro');
 
-    } finally {
-        // Libera o botão mesmo se ocorrer um erro.
+      } finally {
         favoritar.disabled = false;
-    }
+      }
     });
-})();
+  })();
 </script>
 
 {% endblock %}

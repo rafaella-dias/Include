@@ -1,20 +1,41 @@
+function ativarToast(toast) {
+  let timer;
 
-document.querySelectorAll('.app-toast').forEach(toast => {
-    let timer;
+  function fechar() {
+    clearTimeout(timer);
+    toast.classList.add('saindo');
+    setTimeout(() => toast.remove(), 200);
+  }
 
-    function fecharToast() {
-        clearTimeout(timer);
-        toast.classList.add('saindo');
+  toast.querySelector('.app-toast__close').addEventListener('click', fechar);
+  timer = setTimeout(fechar, 4500);
+}
 
-        toast.addEventListener('transitionend', () => {
-            toast.remove();
-        }, { once: true });
+function mostrarToast(mensagem, tipo = 'info') {
+  const container = document.getElementById('flashToasts');
+  if (!container) return;
 
-        setTimeout(() => toast.remove(), 200);
-    }
+  const toast = document.createElement('div');
+  toast.className = 'app-toast app-toast--' + tipo;
+  toast.setAttribute('role', tipo === 'erro' ? 'alert' : 'status');
 
-    toast.querySelector('.app-toast__close')
-        .addEventListener('click', fecharToast);
+  const icone = document.createElement('span');
+  icone.className = 'app-toast__icon';
+  icone.setAttribute('aria-hidden', 'true');
 
-    timer = setTimeout(fecharToast, 3000);
-});
+  const texto = document.createElement('span');
+  texto.className = 'app-toast__message';
+  texto.textContent = mensagem;
+
+  const fechar = document.createElement('button');
+  fechar.type = 'button';
+  fechar.className = 'app-toast__close';
+  fechar.setAttribute('aria-label', 'Fechar aviso');
+  fechar.innerHTML = '&times;';
+
+  toast.append(icone, texto, fechar);
+  container.appendChild(toast);
+  ativarToast(toast);
+}
+
+document.querySelectorAll('.app-toast').forEach(ativarToast);
