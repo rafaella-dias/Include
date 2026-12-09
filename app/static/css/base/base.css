@@ -45,6 +45,16 @@
 
   --tag-roxo-bg: #F3E8FF;
   --tag-roxo-texto: #6B21A8;
+
+  /* CONTAINERS */
+  --container-app: 1200px; /*telas principais com shell*/
+  --container-narrow: 800px; /*perfil e leitura(o que não é formulário)*/
+  --container-form: 640px; /*formulários*/
+  --gutter: clamp(16px, 4vw, 32px); /*espaçamento lateral*/
+
+  --pad-app: max(var(--gutter), calc((100% - var(--container-app)) / 2 + var(--gutter)));
+  --pad-narrow: max(var(--gutter), calc((100% - var(--container-narrow)) / 2 + var(--gutter)));
+  --pad-form: max(var(--gutter), calc((100% - var(--container-form)) / 2 + var(--gutter)));
 }
 
 /* ===============================

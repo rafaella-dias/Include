@@ -79,16 +79,20 @@
           </a>
         </div>
 
-        <form class="app-search pf-search" role="search" action="{{ url_for('user.perfil') }}" method="GET">
-          <input type="search" name="q" placeholder="Buscar nos meus materiais..." aria-label="Buscar nos meus materiais"
-                 value="{{ busca }}" autocomplete="off">
-          <button type="submit" aria-label="Pesquisar"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></button>
-        </form>
+        <div class="app-search pf-search" role="search">
+          <input type="search" id="buscaMeus" placeholder="Buscar nos meus materiais..." aria-label="Buscar nos meus materiais" autocomplete="off">
+          <button type="button" id="buscaMeusBtn" aria-label="Pesquisar">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+          </button>
+        </div>
 
-        {{ lista_materiais(materiais, 'Nenhum material encontrado.' if busca else 'Você ainda não publicou nenhum material.', salvar=false, excluir=true) }}
-        {% if not materiais and not busca %}
-          {{ ver_mais(url_for('materials.publicar'), 'Publicar meu primeiro material') }}
-        {% endif %}
+        <div id="meusMateriais">
+          {{ lista_materiais(materiais, 'Você ainda não publicou nenhum material.', salvar=false, excluir=true) }}
+          <p class="mat-vazio" id="buscaMeusVazio" hidden>Nenhum material encontrado.</p>
+          {% if not materiais %}
+            {{ ver_mais(url_for('materials.publicar'), 'Publicar meu primeiro material') }}
+          {% endif %}
+        </div>
       </section>
 
     {% elif tipo_usuario == 'aluno' %}
@@ -128,6 +132,35 @@
     if (!menu) return;
     document.addEventListener('click', e => { if (!menu.contains(e.target)) menu.removeAttribute('open'); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') menu.removeAttribute('open'); });
+  })();
+
+  (() => {
+    const input = document.getElementById('buscaMeus');
+    const raiz = document.getElementById('meusMateriais');
+    if (!input || !raiz) return;
+
+    const vazio = document.getElementById('buscaMeusVazio');
+    const itens = [...raiz.querySelectorAll('.mat-lista > li')];
+    const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const textos = itens.map(li => norm(li.textContent));
+
+    function filtrar() {
+      const termo = norm(input.value.trim());
+      let visiveis = 0;
+      itens.forEach((li, i) => {
+        const mostra = !termo || textos[i].includes(termo);
+        li.hidden = !mostra;
+        if (mostra) visiveis++;
+      });
+      vazio.hidden = !(itens.length && visiveis === 0);
+    }
+
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); filtrar(); } });
+    document.getElementById('buscaMeusBtn').addEventListener('click', filtrar);
+    input.addEventListener('search', filtrar);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); filtrar(); } });
+    document.getElementById('buscaMeusBtn').addEventListener('click', filtrar);
+    filtrar();
   })();
 </script>
 {% endblock %}

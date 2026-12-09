@@ -1,8 +1,8 @@
 /* static/css/components/card-material.css
    Card de material reutilizável. Usa as variáveis do base.css. */
 
-/* ---------- Lista vertical ---------- */
-.mat-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+/* ---------- Lista vertical ---------- */ 
+.mat-lista{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
 .mat-vazio{margin:0;font-size:.85rem;color:var(--texto-secundario);padding:8px 0}
 @media (min-width:768px){.mat-lista{display:grid;grid-template-columns:repeat(2,1fr)}}
 

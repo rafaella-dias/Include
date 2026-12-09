@@ -1,132 +1,80 @@
-/* static/css/pages/home-mobile.css — estilos só da tela inicial */
-/* Carrossel */
 .hm-carousel__track{
   display:flex;overflow-x:auto;scroll-snap-type:x mandatory;
   scrollbar-width:none;border-radius:20px;
 }
 .hm-carousel__track::-webkit-scrollbar{display:none}
 .hm-carousel__slide{flex:0 0 100%;scroll-snap-align:center}
-.hm-carousel__slide img{width:100%;aspect-ratio:2/1;object-fit:cover;object-position:center 30%;display:block}
+.hm-carousel__slide img{width:100%;aspect-ratio:2/1;object-fit:cover;object-position:center;display:block}
 .hm-carousel__dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
 .hm-carousel__dots button{
   width:7px;height:7px;padding:0;border:0;border-radius:50%;
   background:#d1d5db;cursor:pointer;transition:background .2s,width .2s;
 }
 .hm-carousel__dots button[aria-current="true"]{background:var(--amarelo-destaque);width:18px;border-radius:4px}
-/* Matérias técnicas */
-.hm-cursos{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.hm-curso{
-  display:flex;align-items:center;gap:10px;
-  padding:12px;border-radius:14px;
-  background:var(--azul-principal);color:#fff;text-decoration:none;
-  border:2px solid #00235a;
+
+.hm-title-row{display:flex;align-items:center;gap:6px}
+.hm-arrow{
+  flex:none;width:22px;height:22px;padding:0;line-height:0;border:0;border-radius:50%;cursor:pointer;
+  background:#eef0f4;color:var(--texto-principal);display:grid;place-items:center;
+  transition:background-color .2s;
+}
+.hm-arrow:hover{background:#e2e5ec}
+.hm-arrow .icon{width:12px;height:12px;transition:transform .25s}
+.hm-arrow[data-end="true"] .icon{transform:rotate(180deg)}
+
+.hm-cursos{
+  display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;
+  scrollbar-width:none;padding:2px;margin:-2px;
+}
+.hm-cursos::-webkit-scrollbar{display:none}
+button.hm-curso{
+  flex:0 0 calc(50% - 5px);display:flex;align-items:center;justify-content:flex-start;gap:8px;
+  min-height:52px;padding:6px 12px;
+  background:var(--azul-principal);color:#fff;border:1.5px solid #00235a;border-radius:11px;
+  font:inherit;text-align:left;cursor:pointer;scroll-snap-align:start;
   transition:transform .15s ease;
 }
 .hm-curso:hover{transform:translateY(-2px)}
-.hm-curso .icon{width:28px;height:28px}
-.hm-curso strong{display:block;font-size:.8rem;font-weight:600;line-height:1.2}
-.hm-curso span{font-size:.7rem;font-weight:500;opacity:.9}
-:where(.hm-curso,.hm-hero__search,.hm-carousel__dots button):focus-visible{
-  outline:3px solid var(--amarelo-destaque);outline-offset:2px;
+.hm-curso .icon{flex:none;width:16px;height:16px}
+.hm-curso div{min-width:0;text-align:left}
+.hm-curso strong{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  font-size:.64rem;font-weight:600;line-height:1.15;
 }
-/* Tablet+ (ponto de partida para o desktop) */
-@media (min-width:768px){
-  .hm-cursos{grid-template-columns:repeat(4,1fr)}
+.hm-curso span{font-size:.56rem;font-weight:500;opacity:.9}
+.hm-curso[aria-pressed="true"]{
+  background:var(--azul-escuro);border-color:#00235a;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.85);
 }
-body > svg.icon{display:none}
-/* proteção contra ícone solto fora do sprite */
-button.hm-curso{width:100%;text-align:left;cursor:pointer;font:inherit}
-.hm-curso[aria-pressed="true"]{background:var(--amarelo-destaque);color:#1f2937;border-color:#1f2937}
+
 .hm-panel__head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .hm-panel__close{
   border:0;background:#eef0f4;color:var(--texto-principal);cursor:pointer;
-  font-size:.75rem;font-weight:500;padding:6px 14px;border-radius:999px;
+  font-size:.7rem;font-weight:500;padding:5px 12px;border-radius:999px;
 }
 .hm-panel__close:hover{background:#e2e5ec}
 #hm-default{display:flex;flex-direction:column;gap:26px}
-/* Chips "Adaptados para" (usam as cores de tag do base.css) */
+
 .hm-chips{display:flex;flex-wrap:wrap;gap:8px}
-.hm-chip{padding:8px 14px;border-radius:999px;font-size:.78rem;font-weight:500;text-decoration:none}
+.hm-chip{padding:6px 12px;border-radius:999px;font-size:.7rem;font-weight:500;text-decoration:none}
 .hm-chip--azul{background:var(--tag-azul-bg);color:var(--tag-azul-texto)}
 .hm-chip--amarelo{background:var(--tag-amarelo-bg);color:var(--tag-amarelo-texto)}
 .hm-chip--verde{background:var(--tag-verde-bg);color:var(--tag-verde-texto)}
 .hm-chip--rosa{background:var(--tag-rosa-bg);color:var(--tag-rosa-texto)}
 .hm-chip--roxo{background:var(--tag-roxo-bg);color:var(--tag-roxo-texto)}
-.hm-chip:focus-visible{outline:3px solid var(--amarelo-destaque);outline-offset:2px}
-/* Matérias: todos os quadrinhos com a mesma altura */
-.hm-cursos{grid-auto-rows:1fr}
-.hm-curso{min-height:68px;height:100%}
-.hm-curso strong{
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+
+:where(.hm-curso,.hm-arrow,.hm-chip,.hm-carousel__dots button):focus-visible{
+  outline:3px solid var(--amarelo-destaque);outline-offset:2px;
 }
-/* Matérias técnicas em carrossel (2 visíveis) */
-.hm-title-row{display:flex;align-items:center;gap:8px}
-.hm-arrow{
-  width:28px;height:28px;border:0;border-radius:50%;cursor:pointer;
-  background:#eef0f4;color:var(--texto-principal);display:grid;place-items:center;
-  transition:background-color .2s;
-}
-.hm-arrow:hover{background:#e2e5ec}
-.hm-arrow .icon{width:16px;height:16px;transition:transform .25s}
-.hm-arrow[data-end="true"] .icon{transform:rotate(180deg)}
-.hm-arrow:focus-visible{outline:3px solid var(--amarelo-destaque);outline-offset:2px}
-.hm-cursos{
-  display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;
-  scrollbar-width:none;padding:2px;margin:-2px;
-}
-.hm-cursos::-webkit-scrollbar{display:none}
-button.hm-curso{
-  flex:0 0 calc(50% - 6px);width:auto;height:auto;min-height:58px;
-  scroll-snap-align:start;padding:8px 10px;gap:8px;
-}
-.hm-curso .icon{width:24px;height:24px}
-.hm-curso strong{font-size:.76rem}
-.hm-curso span{font-size:.66rem}
-@media (min-width:768px){
-  button.hm-curso{flex-basis:calc(25% - 9px)}
-}
+
+body > svg.icon{display:none}
+
 @media (prefers-reduced-motion:reduce){
   .hm-cursos{scroll-behavior:auto}
+  .hm-curso{transition:none}
 }
-.hm-arrow{width:22px;height:22px}
-.hm-arrow .icon{width:12px;height:12px}
-.hm-cursos{gap:10px}
-button.hm-curso{flex-basis:calc(50% - 5px);min-height:44px;padding:6px 9px;gap:7px;border-width:1.5px;border-radius:12px}
-.hm-curso .icon{width:19px;height:19px}
-.hm-curso strong{font-size:.68rem;font-weight:600}
-.hm-curso span{font-size:.6rem}
-@media (min-width:768px){
-  button.hm-curso{flex-basis:calc(25% - 8px)}
-}
-.hm-chip{padding:6px 12px;font-size:.7rem}
-.hm-panel__close{font-size:.7rem;padding:5px 12px}
-/* remove a margem inferior do h2 (Bootstrap) */
-.hm-title-row{align-items:center;gap:6px}
-.hm-arrow{flex:none;padding:0;line-height:0}
-.hm-cursos{max-width:none;margin-inline:0;gap:10px}
-button.hm-curso{
-  flex-basis:calc(50% - 5px);min-height:36px;
-  padding:5px 8px;gap:6px;border-radius:11px;
-  justify-content:center;
-}
-.hm-curso .icon{width:16px;height:16px}
-.hm-curso strong{font-size:.64rem;line-height:1.15}
-.hm-curso span{font-size:.56rem}
-@media (min-width:768px){
-  .hm-cursos{max-width:none}
-  button.hm-curso{flex-basis:calc(25% - 8px)}
-  tail{
-}
-}
-/* ===== Cursos: todos os quadrinhos com o mesmo alinhamento ===== */
-button.hm-curso{justify-content:flex-start;min-height:52px;padding:6px 12px;gap:8px}
-.hm-curso .icon{flex:none}
-.hm-curso div{min-width:0;text-align:left}
-/* ul do Bootstrap empurrava os cards 2rem para a direita */
-.hm-curso[aria-pressed="true"]{
-  background:var(--azul-escuro);color:#fff;border-color:#00235a;
-  box-shadow:inset 0 0 0 2px rgba(255,255,255,.85);
-}
-@media (min-width:601px){
-  /* barra no topo: sem a "espiada" do rodapé embaixo */{None}
+
+@media (min-width:1024px){
+  .hm-carousel__slide img{aspect-ratio:3/1;object-fit:contain;background:#fff}
+  button.hm-curso{flex-basis:calc(25% - 7.5px)}
 }

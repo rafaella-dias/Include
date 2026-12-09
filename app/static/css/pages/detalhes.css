@@ -1,31 +1,4 @@
-/* =============================== RESET DE CONTAINERS SUPERIORES ================================ */
-body:has(.app-material-page-wrapper),
-main:has(.app-material-page-wrapper),
-.main-container:has(.app-material-page-wrapper) {
-    background-color: #ffffff;
-    padding-left: 0;
-    padding-right: 0;
-    margin-left: 0;
-    margin-right: 0;
-    max-width: 100%;
-}
-
-/* =============================== ESTILO DA PÁGINA (FLUXO NATURAL) ================================ */
-.app-material-page-wrapper {
-    background: #ffffff !important;
-    /* Removemos o min-height 100vh e o flexbox para a página não esticar artificialmente */
-    padding: 20px 24px 12px; 
-    box-sizing: border-box;
-    width: 100%;
-}
-
-/* =============================== RODAPÉ: AUTOR JUNTO AO CONTEÚDO ================================ */
-.app-mat-sticky-footer {
-    /* Removemos o margin-top: auto para o bloco subir e colar na atividade */
-    background: #ffffff !important;
-    width: 100%;
-    display: block;
-}
+body:has(.app-material-page-wrapper){background-color:#fff}
 
 /* Ajuste sutil na linha divisória antes do autor */
 .app-mat-divider.footer-divider {
@@ -257,7 +230,7 @@ main:has(.app-material-page-wrapper),
     gap: 12px;
     padding: 12px 14px;
     border: 1px solid #eef1f6;
-    border-radius: 14px;
+    border-radius: 8px;
     background: #ffffff;
 }
 
@@ -327,16 +300,6 @@ main:has(.app-material-page-wrapper),
 .app-mat-divider.footer-divider {
     margin-top: 10px !important;
     margin-bottom: 10px !important;
-}
-
-/* Remove margens e paddings excessivos da section do autor */
-.app-mat-sticky-footer .app-mat-section {
-    background: #ffffff !important;
-    display: block;
-    width: 100%;
-    margin-bottom: 0 !important; /* Remove espaço extra abaixo */
-    padding-top: 0 !important;    /* Cola mais perto da linha divisória */
-    padding-bottom: 4px !important; /* Deixa uma folga mínima antes da navbar inferior */
 }
 
 /* Remove a margem padrão do título "Publicado por" */
@@ -439,3 +402,19 @@ main:has(.app-material-page-wrapper),
 
 .dm-menu__list button:focus-visible,
 .dm-menu__list a:focus-visible{outline:3px solid var(--amarelo-destaque);outline-offset:-2px}
+.app-material-page-wrapper{
+  width:100%;max-width:none;margin:0;padding:0;min-height:0;
+}
+.app-mat-main-content{min-width:0}
+
+@media (min-width:1024px){
+  .app-material-page-wrapper{
+    display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;align-items:start;
+  }
+  .app-mat-sticky-footer{
+    position:sticky;top:calc(var(--navbar-height) + 90px);
+    align-self:start;margin:0;padding:20px;
+    border:1px solid #e5e7eb;border-radius:8px;background:#fff;
+  }
+  .app-mat-sticky-footer .footer-divider{display:none}
+}

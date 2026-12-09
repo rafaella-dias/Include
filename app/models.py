@@ -117,8 +117,8 @@ class Favorito(db.Model):
     id_material = db.Column(db.Integer, db.ForeignKey('materiais.id_material'), nullable=False)
     data_favoritado = db.Column(db.DateTime(timezone=True), default=agora_utc, nullable=False)
 
-    usuario = db.relationship('Usuario', backref='favoritos')
-    material = db.relationship('Material', backref='favoritos')
+    usuario = db.relationship('Usuario', backref=db.backref('favoritos', cascade='all, delete-orphan'))
+    material = db.relationship('Material', backref=db.backref('favoritos', cascade='all, delete-orphan'))
 
     def __repr__(self):
         return f'<Favorito {self.id_usuario} -> {self.id_material}>'

@@ -158,6 +158,14 @@
     const avisar = (texto, tipo = 'info') => mostrarToast(texto, tipo);
     const fecharMenu = () => menu && menu.removeAttribute('open');
 
+    document.querySelectorAll('[data-indisponivel]').forEach(el => {
+        el.addEventListener('click', e => {
+            e.preventDefault();
+            fecharMenu();
+            avisar('Editar material: em breve.', 'aviso');
+        });
+    }); 
+
     document.getElementById('dmCompartilhar').addEventListener('click', async () => {
       fecharMenu();
       try {

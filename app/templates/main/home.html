@@ -3,20 +3,24 @@
 
 {# Só o conteúdo da folha branca. O topo (pesquisa + logo), a folha e o rodapé vêm do base_app.html #}
 {% block sheet %}
-{# >>> AJUSTE o caminho real da imagem do carrossel (dentro de static/) <<< #}
-{% set img_slide_1 = 'images/slide-01.png' %}
+{% set slides = [
+  {'src': 'images/slide-01.png', 'alt': 'Compartilhe. Inspire. Transforme. Materiais que conectam professores e alunos.'},
+  {'src': 'images/slide-02.png', 'alt': ''},
+  {'src': 'images/slide-03.png', 'alt': ''}
+] %}
 {% from "components/card_material.html" import lista_materiais, secao_materiais, ver_mais %}
 
-
-  <section class="hm-carousel" aria-label="Destaques">
-    <div class="hm-carousel__track">
-      <div class="hm-carousel__slide">
-        <img src="{{ url_for('static', filename=img_slide_1) }}"
-             alt="Compartilhe. Inspire. Transforme. Materiais que conectam professores e alunos.">
-      </div>
+<section class="hm-carousel" aria-label="Destaques">
+  <div class="hm-carousel__track">
+    {% for s in slides %}
+    <div class="hm-carousel__slide">
+      <img src="{{ url_for('static', filename=s.src) }}" alt="{{ s.alt }}"
+           {% if not loop.first %}loading="lazy"{% endif %}>
     </div>
-    <div class="hm-carousel__dots"></div>
-  </section>
+    {% endfor %}
+  </div>
+  <div class="hm-carousel__dots"></div>
+</section>
 
   <section class="app-section" aria-labelledby="t-materias">
     <div class="hm-title-row">
