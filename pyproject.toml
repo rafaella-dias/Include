@@ -1,6 +1,2 @@
-[project]
-name = "include"
-version = "0.1.0"
-
 [tool.vercel]
 entrypoint = "api.index:app"
