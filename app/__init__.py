@@ -15,6 +15,9 @@ import cloudinary
 def create_app(): #implementando o Application Factory
     app = Flask(__name__)
 
+    from werkzeug.middleware.proxy_fix import ProxyFix
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
     app.config.from_object(Config) #carregamento das configurações da classe Config
 
     db.init_app(app) #passando o app como argumento à criação do banco sqlalch.
