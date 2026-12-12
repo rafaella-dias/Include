@@ -32,6 +32,7 @@ def login():
         return render_template('auth/login.html', form_data=request.form)
         
     login_user(usuario)
+    flash(f'Bem-vindo(a), {usuario.nome_completo.split()[0]}!', 'success')
     return redirect(url_for('main.home'))
     
 
