@@ -38,20 +38,18 @@ def validar_confirm_senha(senha, confirmacao_senha):
 
 
 from urllib.parse import urlsplit
+
 def validar_lattes(url):
-    if not url: 
-        return False
+    if not url or not url.strip():
+        return True
 
     try:
         partes = urlsplit(url.strip())
-        return(
+        return (
             partes.scheme in ('http', 'https')
-            and partes.hostname is not None
-            and partes.hostname.lower() == 'lattes.cnpq.br'
             and bool(partes.path.strip('/'))
             and partes.username is None
             and partes.password is None
         )
-
     except ValueError:
         return False

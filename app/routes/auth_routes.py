@@ -121,7 +121,8 @@ def cadastro():
         print(e)
         flash('Não foi possível realizar cadastro.', 'danger')
         return render_template('auth/cadastro.html', form_data=request.form, cargos=cargos)
-        
+
+    flash(f'Bem-vindo(a), {novo_usuario.nome_completo.split()[0]}!', 'success')    
     login_user(novo_usuario)
 
     return redirect(url_for('main.home'))
@@ -131,4 +132,5 @@ def cadastro():
 @login_required
 def logout():  
     logout_user()
+    flash('Você saiu da conta.', 'info')
     return redirect(url_for('main.inicio'))
